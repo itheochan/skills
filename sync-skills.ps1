@@ -89,6 +89,8 @@ while ($appendSkillDir -ne "") {
 # ======================== 第二步：交互输入要同步到的目标根目录 ========================
 $rootDirInput = Read-Host "你想要把技能同步到哪儿（例如 ~\.agents\skills，输入“~”则一键查找当前用户目录下的 skills 文件夹并同步）"
 
+Write-Host "`n 输入的目标根目录为：$rootDirInput`n"
+
 $skillTargetRootDirs = @()
 if ($rootDirInput -eq "~") {
     $userProfile = [Environment]::GetFolderPath("UserProfile")
@@ -98,8 +100,12 @@ if ($rootDirInput -eq "~") {
         Write-Host "💡 提示：你可以手动输入路径，例如: $env:USERPROFILE\.copilot\skills"
     }
 }
-else {
+elseif ($rootDirInput) {
     $skillTargetRootDirs += $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($rootDirInput.Trim())
+}
+else {
+    Write-Warning "⚠️ 未指定任何有效目标根目录，脚本退出。"
+    return
 }
 
 if ($skillTargetRootDirs.Count -eq 0) {
